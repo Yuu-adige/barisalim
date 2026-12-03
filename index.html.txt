@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sana Bir Sorum Var</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0d0d12;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+    }
+
+    .card {
+      width: 88%;
+      max-width: 380px;
+      padding: 36px 24px;
+      background-color: #16161f;
+      border: 1px solid #2a2a38;
+      border-radius: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    p.sub {
+      font-size: 14.5px;
+      color: #a0a0b2;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      min-height: 44px;
+    }
+
+    .btn-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      min-height: 52px;
+    }
+
+    button {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    #yesBtn {
+      padding: 13px 32px;
+      background-color: #e63956;
+      color: #ffffff;
+      z-index: 10;
+    }
+
+    #noBtn {
+      padding: 13px 26px;
+      background-color: #252532;
+      color: #d0d0dc;
+      border: 1px solid #353546;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <h1 id="title">Çok Özür Dilerim...</h1>
+    <p class="sub" id="subtitle">Kırdıysam gerçekten istemeden oldu. Barışalım mı?</p>
+
+    <div class="btn-area" id="btnArea">
+      <button id="yesBtn">Evet</button>
+      <button id="noBtn">Hayır</button>
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+
+    let escapeCount = 0;
+    let yesScale = 1;
+
+    const messages = [
+      { t: "Emin misin?", s: "Bak bir daha düşün, çok pişmanım..." },
+      { t: "Yapma böyle...", s: "O butona basılmıyor, bozuk galiba." },
+      { t: "Kırma beni...", s: "Bak 'Evet' butonu hemen yanında duruyor." },
+      { t: "Son kararın mı?", s: "Söz veriyorum bir daha olmayacak." },
+      { t: "Kaçış yok!", s: "Sistem sadece 'Evet' cevabını kabul ediyor." }
+    ];
+
+    const noTexts = [
+      "Hayır",
+      "Emin misin?",
+      "Basamazsın",
+      "Hata verdi",
+      "İmkansız",
+      "Pes et artık"
+    ];
+
+    function dodgeButton(e) {
+      if (e) e.preventDefault();
+      escapeCount++;
+
+      // Butonu ekranın merkezinde, kartın hemen etrafında sınırlı bir alanda hareket ettir
+      noBtn.style.position = "fixed";
+      const btnW = noBtn.offsetWidth || 100;
+      const btnH = noBtn.offsetHeight || 44;
+
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+
+      // Merkezden en fazla yatayda 110px, dikeyde 140px uzaklaşır
+      const rangeX = Math.min(110, (window.innerWidth - btnW) / 2 - 16);
+      const rangeY = Math.min(140, (window.innerHeight - btnH) / 2 - 16);
+
+      let offsetX = (Math.random() * 2 - 1) * rangeX;
+      let offsetY = (Math.random() * 2 - 1) * rangeY;
+
+      // Çok az kıpırdamayı önlemek için minimum mesafe
+      if (Math.abs(offsetX) < 35) offsetX = offsetX < 0 ? -55 : 55;
+      if (Math.abs(offsetY) < 35) offsetY = offsetY < 0 ? -65 : 65;
+
+      const targetX = centerX + offsetX - btnW / 2;
+      const targetY = centerY + offsetY - btnH / 2;
+
+      noBtn.style.left = targetX + "px";
+      noBtn.style.top = targetY + "px";
+      noBtn.innerText = noTexts[Math.min(escapeCount, noTexts.length - 1)];
+
+      // Evet butonunu kademeli büyüt
+      yesScale = Math.min(1.45, yesScale + 0.09);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      // Metinleri güncelle
+      const msg = messages[Math.min(escapeCount - 1, messages.length - 1)];
+      title.innerText = msg.t;
+      subtitle.innerText = msg.s;
+    }
+
+    noBtn.addEventListener("touchstart", dodgeButton, { passive: false });
+    noBtn.addEventListener("mouseover", dodgeButton);
+    noBtn.addEventListener("click", dodgeButton);
+
+    yesBtn.addEventListener("click", () => {
+      noBtn.style.display = "none";
+      yesBtn.style.display = "none";
+      title.innerText = "Biliyordum Affedeceğini";
+      subtitle.innerText = "İyi ki varsın, şimdi yüzün gülsün.";
+    });
+  </script>
+</body>
+</html>
